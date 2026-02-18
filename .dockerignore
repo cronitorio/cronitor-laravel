@@ -1,0 +1,5 @@
+.git
+.github
+vendor
+composer.lock
+.phpunit.cache
