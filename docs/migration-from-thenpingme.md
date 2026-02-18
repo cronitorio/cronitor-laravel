@@ -19,8 +19,6 @@ Set `.env` values:
 ```dotenv
 CRONITOR_API_KEY=...
 CRONITOR_ENABLED=true
-CRONITOR_SCHEDULE_PROVISIONING_ENABLED=true
-CRONITOR_SCHEDULE_TELEMETRY_ENABLED=true
 CRONITOR_QUEUE_TELEMETRY_ENABLED=true
 ```
 
@@ -44,4 +42,3 @@ Run `php artisan cronitor:sync` in your deployment pipeline so new/updated sched
 
 - Sync and telemetry are intentionally separate.
 - Queue jobs continue to send runtime telemetry through queue lifecycle events.
-- Aliases `cronitor:provision` and `cronitor:sync-schedule` remain available.

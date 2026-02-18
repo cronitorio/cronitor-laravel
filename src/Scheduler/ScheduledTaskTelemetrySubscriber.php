@@ -22,10 +22,6 @@ class ScheduledTaskTelemetrySubscriber
 
     public function subscribe($events): void
     {
-        if (!$this->config->get('cronitor.schedule.telemetry_enabled', true)) {
-            return;
-        }
-
         $events->listen(ScheduledTaskStarting::class, [$this, 'handleStarting']);
         $events->listen(ScheduledTaskFinished::class, [$this, 'handleFinished']);
         $events->listen(ScheduledTaskFailed::class, [$this, 'handleFailed']);

@@ -30,16 +30,11 @@ return [
 
     'queue_telemetry' => [
         'enabled' => true,
-        'key_prefix' => 'queue',
     ],
 
-    'schedule' => [
-        'provisioning_enabled' => true,
-        'telemetry_enabled' => true,
-        'key_prefix' => 'schedule',
-        'monitor_defaults' => [
-            'notify' => ['devops-alerts'],
-        ],
+    'monitor_defaults' => [
+        'notify' => ['devops-alerts'],
+        'group' => 'platform-jobs',
     ],
 ];
 ```
@@ -58,13 +53,6 @@ Apply sync:
 
 ```bash
 php artisan cronitor:sync
-```
-
-Backward-compatible aliases:
-
-```bash
-php artisan cronitor:provision
-php artisan cronitor:sync-schedule
 ```
 
 ## Runtime telemetry behavior

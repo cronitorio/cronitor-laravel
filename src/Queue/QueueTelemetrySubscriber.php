@@ -11,6 +11,8 @@ use Illuminate\Queue\Events\JobProcessing;
 
 class QueueTelemetrySubscriber
 {
+    private const DEFAULT_KEY_PREFIX = '';
+
     private array $startedAt = [];
 
     public function __construct(
@@ -21,10 +23,6 @@ class QueueTelemetrySubscriber
 
     public function subscribe($events): void
     {
-        if (!$this->config->get('cronitor.queue_telemetry.enabled', true)) {
-            return;
-        }
-
         $events->listen(JobProcessing::class, [$this, 'handleJobProcessing']);
         $events->listen(JobProcessed::class, [$this, 'handleJobProcessed']);
         $events->listen(JobFailed::class, [$this, 'handleJobFailed']);
@@ -95,7 +93,7 @@ class QueueTelemetrySubscriber
     {
         $resolved = JobKeyResolver::resolve(
             $event,
-            (string) $this->config->get('cronitor.queue_telemetry.key_prefix', ''),
+            self::DEFAULT_KEY_PREFIX,
             (array) $this->config->get('cronitor.queue_telemetry.key_overrides', [])
         );
 

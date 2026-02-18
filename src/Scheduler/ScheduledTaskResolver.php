@@ -6,6 +6,8 @@ use Illuminate\Config\Repository as Config;
 
 class ScheduledTaskResolver
 {
+    private const DEFAULT_KEY_PREFIX = 'schedule';
+
     public function __construct(private Config $config)
     {
     }
@@ -102,7 +104,7 @@ class ScheduledTaskResolver
 
     private function applyPrefix(string $key): string
     {
-        $prefix = (string) $this->config->get('cronitor.schedule.key_prefix', 'schedule');
+        $prefix = self::DEFAULT_KEY_PREFIX;
         $prefixKey = $this->toKey($prefix);
 
         if ($prefixKey === '') {

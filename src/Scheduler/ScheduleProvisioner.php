@@ -20,8 +20,17 @@ class ScheduleProvisioner
             return [];
         }
 
-        $defaults = (array) $this->config->get('cronitor.schedule.monitor_defaults', []);
+        $defaults = (array) $this->config->get('cronitor.monitor_defaults', []);
         unset($defaults['key'], $defaults['type'], $defaults['name'], $defaults['schedule']);
+
+        if (array_key_exists('group', $defaults)) {
+            $group = trim((string) $defaults['group']);
+            if ($group === '') {
+                unset($defaults['group']);
+            } else {
+                $defaults['group'] = $group;
+            }
+        }
 
         $monitors = [];
 

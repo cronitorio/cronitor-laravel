@@ -14,11 +14,6 @@ class SyncCommand extends Command
 
     protected $description = 'Sync Cronitor monitors from Laravel scheduled tasks';
 
-    protected $aliases = [
-        'cronitor:provision',
-        'cronitor:sync-schedule',
-    ];
-
     public function __construct(private ScheduleProvisioner $provisioner)
     {
         parent::__construct();
@@ -26,12 +21,6 @@ class SyncCommand extends Command
 
     public function handle(): int
     {
-        if (!config('cronitor.schedule.provisioning_enabled', true)) {
-            $this->warn('Cronitor schedule sync is disabled.');
-
-            return self::SUCCESS;
-        }
-
         /** @var Schedule $schedule */
         $schedule = $this->laravel->make(Schedule::class);
         $monitors = $this->provisioner->buildMonitors($schedule);

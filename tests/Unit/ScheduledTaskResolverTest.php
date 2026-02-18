@@ -8,12 +8,11 @@ use PHPUnit\Framework\TestCase;
 
 class ScheduledTaskResolverTest extends TestCase
 {
-    public function testResolvesPrefixedKeyAndSchedule(): void
+    public function testResolvesDefaultScheduleKeyAndSchedule(): void
     {
         $config = new Repository([
             'cronitor' => [
                 'schedule' => [
-                    'key_prefix' => 'sched',
                     'key_overrides' => [],
                     'ignored_tasks' => [],
                 ],
@@ -39,7 +38,7 @@ class ScheduledTaskResolverTest extends TestCase
 
         $resolved = $resolver->resolve($task);
 
-        $this->assertSame('sched-nightly-reports', $resolved['key']);
+        $this->assertSame('schedule-nightly-reports', $resolved['key']);
         $this->assertSame('Nightly Reports', $resolved['summary']);
         $this->assertSame('0 2 * * *', $resolved['schedule']);
     }
@@ -49,7 +48,6 @@ class ScheduledTaskResolverTest extends TestCase
         $config = new Repository([
             'cronitor' => [
                 'schedule' => [
-                    'key_prefix' => 'schedule',
                     'key_overrides' => [
                         'db:backup' => 'database-backup',
                     ],

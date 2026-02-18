@@ -19,7 +19,5 @@ abstract class TestCase extends Orchestra
         $app['config']->set('cache.default', 'array');
         $app['config']->set('cronitor.enabled', true);
         $app['config']->set('cronitor.queue_telemetry.enabled', true);
-        $app['config']->set('cronitor.schedule.provisioning_enabled', true);
-        $app['config']->set('cronitor.schedule.telemetry_enabled', true);
     }
 }

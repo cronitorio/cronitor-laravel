@@ -13,13 +13,13 @@ class ScheduleProvisionerTest extends TestCase
     {
         $config = new Repository([
             'cronitor' => [
+                'monitor_defaults' => [
+                    'notify' => ['ops-team'],
+                    'group' => 'platform-jobs',
+                ],
                 'schedule' => [
-                    'key_prefix' => 'schedule',
                     'key_overrides' => [],
                     'ignored_tasks' => [],
-                    'monitor_defaults' => [
-                        'notify' => ['ops-team'],
-                    ],
                 ],
             ],
         ]);
@@ -54,5 +54,6 @@ class ScheduleProvisionerTest extends TestCase
         $this->assertSame('reports:daily', $monitors[0]['name']);
         $this->assertSame('0 6 * * *', $monitors[0]['schedule']);
         $this->assertSame(['ops-team'], $monitors[0]['notify']);
+        $this->assertSame('platform-jobs', $monitors[0]['group']);
     }
 }
