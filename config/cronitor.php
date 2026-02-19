@@ -6,18 +6,12 @@ return [
     'api_version' => env('CRONITOR_API_VERSION'),
     'environment' => env('CRONITOR_ENVIRONMENT'),
 
-    'queue_telemetry' => [
-        'key_overrides' => [],
-        'ignored_jobs' => [],
-        'message_max_length' => 1600,
-    ],
-
     // Applied to monitors created by `cronitor:sync`.
     'monitor_defaults' => [],
 
-    'schedule' => [
-        'key_overrides' => [],
-        'ignored_tasks' => [],
-        'message_max_length' => 1600,
-    ],
+    // Ignore queue telemetry for matching raw names or resolved keys.
+    'ignored_jobs' => [],
+
+    // Ignore schedule sync + telemetry for matching task summaries or keys.
+    'ignored_tasks' => [],
 ];

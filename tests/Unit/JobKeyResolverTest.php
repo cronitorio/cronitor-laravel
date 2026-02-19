@@ -30,29 +30,6 @@ class JobKeyResolverTest extends TestCase
         $this->assertSame('App\\Jobs\\SendWelcomeEmail', $resolved['raw_name']);
     }
 
-    public function testUsesOverridesWhenConfigured(): void
-    {
-        $event = new class {
-            public object $job;
-
-            public function __construct()
-            {
-                $this->job = new class {
-                    public function resolveName(): string
-                    {
-                        return 'App\\Jobs\\GenerateInvoice';
-                    }
-                };
-            }
-        };
-
-        $resolved = JobKeyResolver::resolve($event, '', [
-            'App\\Jobs\\GenerateInvoice' => 'billing-invoice-job',
-        ]);
-
-        $this->assertSame('billing-invoice-job', $resolved['key']);
-    }
-
     public function testUsesContractDefinedKey(): void
     {
         $event = new class {

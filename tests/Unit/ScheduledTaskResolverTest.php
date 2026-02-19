@@ -12,10 +12,7 @@ class ScheduledTaskResolverTest extends TestCase
     {
         $config = new Repository([
             'cronitor' => [
-                'schedule' => [
-                    'key_overrides' => [],
-                    'ignored_tasks' => [],
-                ],
+                'ignored_tasks' => [],
             ],
         ]);
 
@@ -43,16 +40,11 @@ class ScheduledTaskResolverTest extends TestCase
         $this->assertSame('0 2 * * *', $resolved['schedule']);
     }
 
-    public function testOverrideAndIgnoreBehavior(): void
+    public function testIgnoreBehavior(): void
     {
         $config = new Repository([
             'cronitor' => [
-                'schedule' => [
-                    'key_overrides' => [
-                        'db:backup' => 'database-backup',
-                    ],
-                    'ignored_tasks' => ['schedule-database-backup'],
-                ],
+                'ignored_tasks' => ['schedule-db-backup'],
             ],
         ]);
 
@@ -72,7 +64,7 @@ class ScheduledTaskResolverTest extends TestCase
 
         $resolved = $resolver->resolve($task);
 
-        $this->assertSame('schedule-database-backup', $resolved['key']);
+        $this->assertSame('schedule-db-backup', $resolved['key']);
         $this->assertTrue($resolver->isIgnored($resolved));
     }
 }

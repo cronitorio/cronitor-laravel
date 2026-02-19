@@ -20,23 +20,68 @@ php artisan vendor:publish --tag=cronitor-config
 2. Sends runtime telemetry for scheduled tasks (`run`, `complete`, `fail`).
 3. Sends runtime telemetry for queue jobs (`run`, `complete`, `fail`).
 
-## Basic configuration
+## Settings reference
 
 ```php
 // config/cronitor.php
 return [
-    'enabled' => true,
+    'enabled' => env('CRONITOR_ENABLED', true),
     'api_key' => env('CRONITOR_API_KEY'),
+    'api_version' => env('CRONITOR_API_VERSION'),
+    'environment' => env('CRONITOR_ENVIRONMENT'),
 
-    'queue_telemetry' => [
-        'enabled' => true,
-    ],
-
-    'monitor_defaults' => [
-        'notify' => ['devops-alerts'],
-        'group' => 'platform-jobs',
-    ],
+    'monitor_defaults' => [],
+    'ignored_jobs' => [],
+    'ignored_tasks' => [],
 ];
+```
+
+`enabled`
+- Type: `bool`
+- Default: `true` (`CRONITOR_ENABLED`)
+- Global on/off switch for the package.
+
+`api_key`
+- Type: `string`
+- Default: `null` (`CRONITOR_API_KEY`)
+- Required for `cronitor:sync` and runtime telemetry pings.
+
+`api_version`
+- Type: `string|null`
+- Default: `null` (`CRONITOR_API_VERSION`)
+- Optional API version passed to the Cronitor client.
+
+`environment`
+- Type: `string|null`
+- Default: `null` (`CRONITOR_ENVIRONMENT`)
+- Optional environment tag passed to the Cronitor client.
+
+`monitor_defaults`
+- Type: `array`
+- Default: `[]`
+- Default fields merged into every monitor created by `cronitor:sync`.
+- Common fields:
+  - `notify` (`string[]`) notification list keys.
+  - `group` (`string`) Cronitor group key.
+- Reserved fields are ignored from this block: `key`, `type`, `name`, `schedule`.
+
+`ignored_jobs`
+- Type: `string[]`
+- Default: `[]`
+- Skip queue telemetry for matching queue raw names or resolved keys.
+
+`ignored_tasks`
+- Type: `string[]`
+- Default: `[]`
+- Skip scheduler sync and scheduler telemetry for matching task summary or key.
+
+Example:
+
+```php
+'monitor_defaults' => [
+    'notify' => ['devops-alerts'],
+    'group' => 'platform-jobs',
+],
 ```
 
 ## Sync behavior
@@ -103,5 +148,4 @@ class ShipOrder implements DefinesCronitorKey
 ## Additional docs
 
 - `docs/architecture.md`
-- `docs/migration-from-thenpingme.md`
 - `docs/rollout-checklist.md`

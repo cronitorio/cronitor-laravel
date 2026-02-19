@@ -11,7 +11,7 @@ use Illuminate\Queue\Events\JobProcessing;
 
 class QueueTelemetrySubscriber
 {
-    private const DEFAULT_KEY_PREFIX = '';
+    private const FAILURE_MESSAGE_LIMIT = 1600;
 
     private array $startedAt = [];
 
@@ -91,11 +91,7 @@ class QueueTelemetrySubscriber
 
     private function context(object $event): array
     {
-        $resolved = JobKeyResolver::resolve(
-            $event,
-            self::DEFAULT_KEY_PREFIX,
-            (array) $this->config->get('cronitor.queue_telemetry.key_overrides', [])
-        );
+        $resolved = JobKeyResolver::resolve($event);
 
         $attempt = $this->extractAttempt($event);
         $jobId = $this->extractJobId($event);
@@ -178,7 +174,7 @@ class QueueTelemetrySubscriber
 
     private function shouldIgnore(array $context): bool
     {
-        $ignored = (array) $this->config->get('cronitor.queue_telemetry.ignored_jobs', []);
+        $ignored = (array) $this->config->get('cronitor.ignored_jobs', []);
 
         return in_array($context['raw_name'], $ignored, true)
             || in_array($context['key'], $ignored, true);
@@ -186,7 +182,7 @@ class QueueTelemetrySubscriber
 
     private function truncateMessage(string $message): string
     {
-        $limit = (int) $this->config->get('cronitor.queue_telemetry.message_max_length', 1600);
+        $limit = self::FAILURE_MESSAGE_LIMIT;
 
         if ($limit <= 0 || strlen($message) <= $limit) {
             return $message;

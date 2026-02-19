@@ -17,15 +17,7 @@ class ScheduledTaskResolver
         $summary = $this->extractSummary($task);
         $schedule = $this->extractSchedule($task);
 
-        $overrides = (array) $this->config->get('cronitor.schedule.key_overrides', []);
-
-        $override = null;
-        if (isset($overrides[$summary]) && is_string($overrides[$summary])) {
-            $override = $overrides[$summary];
-        }
-
-        $keyBase = $override !== null ? $override : $summary;
-        $key = $this->applyPrefix($this->toKey($keyBase));
+        $key = $this->applyPrefix($this->toKey($summary));
 
         if ($key === '') {
             $key = $this->applyPrefix('task-' . substr(sha1($summary . '|' . $schedule), 0, 10));
@@ -40,7 +32,7 @@ class ScheduledTaskResolver
 
     public function isIgnored(array $resolved): bool
     {
-        $ignored = (array) $this->config->get('cronitor.schedule.ignored_tasks', []);
+        $ignored = (array) $this->config->get('cronitor.ignored_tasks', []);
 
         return in_array($resolved['summary'], $ignored, true)
             || in_array($resolved['key'], $ignored, true);

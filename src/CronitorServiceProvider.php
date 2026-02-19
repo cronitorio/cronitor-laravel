@@ -40,7 +40,6 @@ class CronitorServiceProvider extends ServiceProvider
 
         $this->app->singleton(ScheduledTaskTelemetrySubscriber::class, function ($app) {
             return new ScheduledTaskTelemetrySubscriber(
-                $app['config'],
                 $app->make(ScheduledTaskResolver::class),
                 $app->make(TelemetryEmitter::class)
             );

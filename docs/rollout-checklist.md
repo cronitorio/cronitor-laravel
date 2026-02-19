@@ -15,6 +15,5 @@
 
 ## Post-rollout
 
-1. Add key overrides for naming refinements.
-2. Add ignored task/job entries for low-value noise.
-3. Tune default monitor attributes in `monitor_defaults` (for example `notify` and `group`).
+1. Add ignored task/job entries for low-value noise (`ignored_jobs`, `ignored_tasks`).
+2. Tune default monitor attributes in `monitor_defaults` (for example `notify` and `group`).

@@ -3,18 +3,18 @@
 namespace Cronitor\Laravel\Scheduler;
 
 use Cronitor\Laravel\Telemetry\TelemetryEmitter;
-use Illuminate\Config\Repository as Config;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 
 class ScheduledTaskTelemetrySubscriber
 {
+    private const FAILURE_MESSAGE_LIMIT = 1600;
+
     private array $seriesByToken = [];
     private array $startedAtByToken = [];
 
     public function __construct(
-        private Config $config,
         private ScheduledTaskResolver $resolver,
         private TelemetryEmitter $telemetry
     ) {
@@ -100,7 +100,7 @@ class ScheduledTaskTelemetrySubscriber
 
     private function truncateMessage(string $message): string
     {
-        $limit = (int) $this->config->get('cronitor.schedule.message_max_length', 1600);
+        $limit = self::FAILURE_MESSAGE_LIMIT;
 
         if ($limit <= 0 || strlen($message) <= $limit) {
             return $message;

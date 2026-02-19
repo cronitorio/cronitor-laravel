@@ -6,12 +6,12 @@ use Cronitor\Laravel\Contracts\DefinesCronitorKey;
 
 class JobKeyResolver
 {
-    public static function resolve(object $event, string $prefix = '', array $overrides = []): array
+    public static function resolve(object $event, string $prefix = ''): array
     {
         $rawName = self::resolveRawName($event);
         $rawName = self::normalizeRawName($rawName);
 
-        $override = self::overrideKey($event, $rawName, $overrides);
+        $override = self::overrideKey($event);
         $keyBase = $override !== null ? $override : self::toKey($rawName);
         $key = self::applyPrefix($keyBase, $prefix);
 
@@ -62,17 +62,13 @@ class JobKeyResolver
         return 'unknown-job';
     }
 
-    private static function overrideKey(object $event, string $rawName, array $overrides): ?string
+    private static function overrideKey(object $event): ?string
     {
         if (property_exists($event, 'job') && is_object($event->job) && $event->job instanceof DefinesCronitorKey) {
             $custom = trim($event->job->cronitorKey());
             if ($custom !== '') {
                 return self::toKey($custom);
             }
-        }
-
-        if (isset($overrides[$rawName]) && is_string($overrides[$rawName])) {
-            return self::toKey($overrides[$rawName]);
         }
 
         return null;

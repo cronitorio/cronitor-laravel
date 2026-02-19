@@ -17,10 +17,7 @@ class ScheduleProvisionerTest extends TestCase
                     'notify' => ['ops-team'],
                     'group' => 'platform-jobs',
                 ],
-                'schedule' => [
-                    'key_overrides' => [],
-                    'ignored_tasks' => [],
-                ],
+                'ignored_tasks' => [],
             ],
         ]);
 
