@@ -2,6 +2,7 @@
 
 namespace Cronitor\Laravel;
 
+use Cronitor\Client;
 use Cronitor\Laravel\Console\SyncCommand;
 use Cronitor\Laravel\Queue\QueueTelemetrySubscriber;
 use Cronitor\Laravel\Scheduler\ScheduleProvisioner;
@@ -21,6 +22,10 @@ class CronitorServiceProvider extends ServiceProvider
             $logger = $app->bound('log') ? $app->make('log') : null;
 
             return new TelemetryEmitter($app['config'], $logger);
+        });
+
+        $this->app->singleton(Client::class, function ($app) {
+            return $app->make(TelemetryEmitter::class)->client();
         });
 
         $this->app->singleton(ScheduledTaskResolver::class, function ($app) {

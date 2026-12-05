@@ -90,6 +90,15 @@ class ScheduledTaskTelemetrySubscriber
             : null;
         $this->telemetry->ping($resolved['key'], 'fail', $series, $metrics, $message);
 
+        if ($event->exception instanceof \Throwable) {
+            $this->telemetry->captureException(
+                $event->exception,
+                $resolved['key'],
+                $series,
+                'cronitor.laravel.scheduler'
+            );
+        }
+
         unset($this->seriesByToken[$token], $this->startedAtByToken[$token]);
     }
 
