@@ -87,6 +87,15 @@ class QueueTelemetrySubscriber
             : null;
 
         $this->telemetry->ping($context['key'], 'fail', $context['series'], $metrics, $message);
+
+        if ($event->exception instanceof \Throwable) {
+            $this->telemetry->captureException(
+                $event->exception,
+                $context['key'],
+                $context['series'],
+                'cronitor.laravel.queue'
+            );
+        }
     }
 
     private function context(object $event): array

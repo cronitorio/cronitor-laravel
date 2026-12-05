@@ -19,6 +19,7 @@ php artisan vendor:publish --tag=cronitor-config
 1. Provisions monitors from Laravel scheduler definitions at deploy time.
 2. Sends runtime telemetry for scheduled tasks (`run`, `complete`, `fail`).
 3. Sends runtime telemetry for queue jobs (`run`, `complete`, `fail`).
+4. Captures unhandled exceptions from failed queue jobs and scheduled tasks to Cronitor Error Tracking when an ingest key is configured.
 
 ## Settings reference
 
@@ -29,6 +30,10 @@ return [
     'api_key' => env('CRONITOR_API_KEY'),
     'api_version' => env('CRONITOR_API_VERSION'),
     'environment' => env('CRONITOR_ENVIRONMENT'),
+    'ingest_key' => env('CRONITOR_INGEST_KEY'),
+    'ingest_url' => env('CRONITOR_INGEST_URL'),
+    'release' => env('CRONITOR_RELEASE'),
+    'capture_exceptions' => env('CRONITOR_CAPTURE_EXCEPTIONS', true),
 
     'monitor_defaults' => [],
     'ignored_jobs' => [],
@@ -55,6 +60,26 @@ return [
 - Type: `string|null`
 - Default: `null` (`CRONITOR_ENVIRONMENT`)
 - Optional environment tag passed to the Cronitor client.
+
+`ingest_key`
+- Type: `string|null`
+- Default: `null` (`CRONITOR_INGEST_KEY`)
+- Error App ingest key. When set, failed queue jobs and scheduled tasks send error events with full stack traces linked to the monitor and run series.
+
+`ingest_url`
+- Type: `string|null`
+- Default: `null` (`CRONITOR_INGEST_URL`)
+- Optional ingest host for pings and error events (defaults to `https://cronitor.link`; EU accounts use `https://eu.cronitor.link`).
+
+`release`
+- Type: `string|null`
+- Default: `null` (`CRONITOR_RELEASE`)
+- Optional application release version attached to captured error events.
+
+`capture_exceptions`
+- Type: `bool`
+- Default: `true` (`CRONITOR_CAPTURE_EXCEPTIONS`)
+- Automatically capture unhandled exceptions on `JobFailed` and `ScheduledTaskFailed`. Does nothing unless `ingest_key` is set.
 
 `monitor_defaults`
 - Type: `array`
@@ -106,13 +131,25 @@ php artisan cronitor:sync
 
 - `ScheduledTaskStarting` -> `run`
 - `ScheduledTaskFinished` -> `complete`
-- `ScheduledTaskFailed` -> `fail`
+- `ScheduledTaskFailed` -> `fail` (+ error event when `ingest_key` is set)
 
 ### Queue events
 
 - `JobProcessing` -> `run`
 - `JobProcessed` -> `complete`
-- `JobFailed` -> `fail`
+- `JobFailed` -> `fail` (+ error event when `ingest_key` is set)
+
+### Manual error capture
+
+You can inject `Cronitor\Client` from the Laravel service container to capture exceptions or messages manually. Exceptions captured manually on the shared client are not sent a second time if the job subsequently fails.
+
+```php
+use Cronitor\Client;
+
+$cronitor = app(Client::class);
+$cronitor->captureException($exception);
+$cronitor->captureMessage('Payment gateway degraded', ['level' => 'warning']);
+```
 
 ## Deploy flow (recommended)
 

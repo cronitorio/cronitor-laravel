@@ -10,11 +10,10 @@ use Throwable;
 
 class TelemetryEmitter
 {
-    private ?Client $client = null;
-
     public function __construct(
         private Config $config,
-        private ?LoggerInterface $logger = null
+        private ?LoggerInterface $logger = null,
+        private ?Client $client = null
     ) {
     }
 
@@ -61,16 +60,59 @@ class TelemetryEmitter
         }
     }
 
-    private function client(): Client
+    public function captureException(
+        Throwable $exception,
+        string $key,
+        string $series,
+        string $mechanism = 'cronitor.laravel'
+    ): ?string {
+        if ($key === '' || !$this->config->get('cronitor.enabled', true)) {
+            return null;
+        }
+
+        if (!$this->config->get('cronitor.capture_exceptions', true)) {
+            return null;
+        }
+
+        try {
+            $client = $this->client();
+            if ($client->wasCaptured($exception) || $client->envelopeCredentials() === null) {
+                return null;
+            }
+
+            return $client->captureException($exception, [
+                'monitor' => $key,
+                'series' => $series,
+                'env' => $client->environment,
+                'mechanism' => $mechanism,
+                'handled' => false,
+            ]);
+        } catch (Throwable $e) {
+            $this->logger?->warning('Cronitor error capture failed', [
+                'key' => $key,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    public function client(): Client
     {
         if ($this->client !== null) {
             return $this->client;
         }
 
-        $apiVersion = $this->config->get('cronitor.api_version') ?: null;
-        $environment = $this->config->get('cronitor.environment') ?: null;
+        $options = [
+            'apiVersion' => $this->config->get('cronitor.api_version') ?: null,
+            'environment' => $this->config->get('cronitor.environment') ?: null,
+            'ingestKey' => $this->config->get('cronitor.ingest_key') ?: null,
+            'ingestUrl' => $this->config->get('cronitor.ingest_url') ?: null,
+            'release' => $this->config->get('cronitor.release') ?: null,
+            'captureExceptions' => (bool) $this->config->get('cronitor.capture_exceptions', true),
+        ];
 
-        $this->client = new Client($this->apiKey(), $apiVersion, $environment);
+        $this->client = new Client($this->apiKey() ?: null, $options);
 
         return $this->client;
     }
