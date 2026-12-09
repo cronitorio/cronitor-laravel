@@ -12,9 +12,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /app
 
 COPY composer.json phpunit.xml.dist README.md ./
-COPY config ./config
-COPY docs ./docs
-COPY src ./src
 COPY tests ./tests
 
 RUN composer update --prefer-dist --no-interaction
