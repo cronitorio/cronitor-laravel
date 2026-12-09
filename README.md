@@ -12,8 +12,11 @@ composer remove cronitor/laravel
 ```
 
 - `Cronitor\Laravel\CronitorServiceProvider` is auto-discovered by `cronitor/cronitor-php`.
-- All `Cronitor\Laravel\*` class names, `config/cronitor.php`, and the `cronitor-config` publish tag are unchanged, so no application code or config changes are needed.
-- Existing installs that upgrade to `cronitor/laravel` 0.3+ continue working with no duplicate provider registration or double-sent events.
+- `Cronitor\Laravel\*` class names, `config/cronitor.php`, and the `cronitor-config` publish tag are unchanged, so no application code changes are needed.
+- Requires `cronitor/cronitor-php` 1.6 or later, where the Laravel integration lives.
+- **Queue and scheduler monitoring:** in `cronitor/cronitor-php` 1.6, monitoring pings and `cronitor:sync` are on by default only while `cronitor/laravel` is installed. If you remove this package, set `'monitoring' => true` in `config/cronitor.php` to keep them. Error capture is unaffected.
+- **`dont-discover`:** if your `composer.json` has `"dont-discover": ["cronitor/laravel"]`, change it to `"dont-discover": ["cronitor/cronitor-php"]`. The provider is now discovered from `cronitor/cronitor-php`.
+- Existing installs that upgrade to `cronitor/laravel` 0.3+ keep working with no duplicate provider registration or double-sent events, and keep their monitoring pings.
 
 ## Documentation
 
