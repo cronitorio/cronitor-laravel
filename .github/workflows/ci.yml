@@ -42,7 +42,12 @@ jobs:
         run: composer validate --strict
 
       - name: Install dependencies
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [ -n "${GITHUB_TOKEN:-}" ]; then
+            composer config --global github-oauth.github.com "$GITHUB_TOKEN"
+          fi
           if [ "${{ matrix.allow_insecure }}" = "true" ]; then
             composer config --no-interaction policy.advisories.block false
           fi
